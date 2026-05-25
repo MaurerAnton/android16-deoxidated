@@ -2,7 +2,7 @@ Android 15 -> 16 Adaptation Notes
 ================================
 
 This file documents all changes needed to port GloDroid from Android 15
-to Android 16 on the PinePhone.
+to Android 16 on the target device.
 
 1. Kernel Update (6.6 -> 6.12)
 -------------------------------
@@ -11,7 +11,7 @@ Update the manifest:
   OLD: refs/tags/android15-6.6.56_r00
   NEW: refs/tags/android16-6.12.x_r00
 
-PinePhone kernel patches (megi patches) need rebase:
+Device kernel patches need rebase:
   - glodroid-6.6  -> glodroid-6.12
   - glodroid-drm-6.6 -> glodroid-drm-6.12
   - megi-*-6.6 patches -> megi-*-6.12
@@ -61,12 +61,12 @@ No code changes required for the C++ translation.
 7. Verified Boot / AVB
 -----------------------
 Android 16 may enforce stronger verified boot policies.
-PinePhone uses U-Boot, not AOSP bootloader, so AVB is N/A.
+Device uses U-Boot, not AOSP bootloader, so AVB is N/A.
 
 8. SELinux Policy Updates
 --------------------------
 Android 16 may add new SELinux restrictions for vendor HALs.
-Update: device/pinephone/sepolicy/vendor/
+Update: device/<vendor>/sepolicy/vendor/
 Ensure mm-radio-service has permissions for:
   - D-Bus socket access (/mnt/var/run/dbus/system_bus_socket)
   - Binder IPC with system_server

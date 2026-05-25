@@ -44,7 +44,7 @@ void signal_handler(int signum) {
 }
 
 /**
- * Register SIM slots (up to 2 slots for PinePhone)
+ * Register SIM slots (up to 2 slots)
  */
 bool register_slots(mm_radio::RadioHalManager& manager) {
     static const int MAX_SLOTS = 3;   // Try up to 3 slots
