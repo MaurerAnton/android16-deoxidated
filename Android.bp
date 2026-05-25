@@ -1,0 +1,99 @@
+/*
+ * Android.bp — AOSP build integration for mm-radio-cpp
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * This replaces the CMakeLists.txt for production AOSP builds.
+ * Place under: vendor/glodroid/mm-radio/
+ *
+ * Android 16 target: uses binder_ndk (C API), sdbus-c++ for D-Bus,
+ * and aidl-cpp generated headers from hardware/interfaces/radio/aidl/
+ */
+
+cc_defaults {
+    name: "mm-radio-cpp-defaults",
+    cflags: [
+        "-Wall",
+        "-Wextra",
+        "-Wno-unused-parameter",
+        "-std=c++20",
+    ],
+    shared_libs: [
+        "libbinder_ndk",
+        "libbase",
+        "liblog",
+        "libutils",
+    ],
+    static_libs: [
+        "libsdbus-c++",
+        "libspdlog",
+    ],
+    header_libs: [
+        "radio_aidl_interface_headers",  // AIDL-generated IRadio* headers
+    ],
+    local_include_dirs: [
+        "include",
+    ],
+    vendor: true,
+    relative_install_path: "hw",
+}
+
+// ===== Static library (linked into the service binary) =====
+cc_library_static {
+    name: "libmm-radio-cpp",
+    defaults: ["mm-radio-cpp-defaults"],
+
+    srcs: [
+        "src/radio_hal_manager.cpp",
+        "src/radio/modules.cpp",
+        "src/mm_zbus/proxies.cpp",
+        "src/utils/error.cpp",
+        "src/utils/pdu_helpers.cpp",
+    ],
+
+    export_include_dirs: ["include"],
+}
+
+// ===== HAL service binary =====
+cc_binary {
+    name: "android.hardware.mm-radio-service",
+    defaults: ["mm-radio-cpp-defaults"],
+
+    srcs: [
+        "src/main.cpp",
+    ],
+
+    static_libs: [
+        "libmm-radio-cpp",
+    ],
+
+    // Required for vendor HAL service
+    init_rc: ["android.hardware.radio.rc"],
+    vintf_fragments: ["android.hardware.radio.xml"],
+
+    // Android 16: register as a lazy HAL service
+    required: [
+        "ModemManager",
+        "dbus-daemon",
+    ],
+}
+
+// ===== Tests (optional, for presubmit) =====
+cc_test {
+    name: "mm-radio-cpp-tests",
+    defaults: ["mm-radio-cpp-defaults"],
+
+    srcs: [
+        "tests/test_error.cpp",
+        "tests/test_pdu.cpp",
+        "tests/test_proxies.cpp",
+        "tests/test_radio_modules.cpp",
+    ],
+
+    static_libs: [
+        "libmm-radio-cpp",
+        "libgtest",
+    ],
+
+    test_suites: ["device-tests"],
+    require_root: false,
+}
